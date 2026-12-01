@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Line Apps Downloads</title>
+<!-- How many times each Line Apps download has been fetched, read live from the apps' GitHub releases
+     (where the website's /downloads/ links lead), plus the counts of replaced builds that
+     scripts/publish-download.sh keeps in docs/download-counts.tsv. Open the file in any browser; it needs
+     no sign-in. GitHub allows 60 unsigned API requests an hour, and each load or refresh uses 5. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..600&display=swap" rel="stylesheet">
+<style>
+  /* One column: the total, then one row per download with a bar to scale, then where the numbers come from. */
+  :root {
+    --bg: #F6F7F9; --card: #FFFFFF; --ink: #111316; --muted: #5F6269; --hairline: #DEE1E5; --bar: #111316; --bar-soft: #E7E9EC;
+    --tuck: #6E8FC0; --pulse: #5B4FE0; --hum: #A0283A; --glow: #E07A55; --line: #111316;
+    --sans: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111316; --card: #1A1C20; --ink: #F1F2F4; --muted: #9A9DA4; --hairline: #2C2F35; --bar-soft: #25282D; --line: #F1F2F4; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); font: 400 15px/22px var(--sans); -webkit-font-smoothing: antialiased; }
+  main { max-width: 760px; margin: 0 auto; padding: 56px max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 32px; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+  .kicker { font: 500 13px/18px var(--sans); color: var(--muted); margin-bottom: 6px; }
+  h1 { font: 600 30px/1.1 var(--sans); letter-spacing: -.03em; }
+  button { font: 500 13px/1 var(--sans); color: var(--ink); background: var(--card); border: 0; border-radius: 999px; padding: 10px 16px; box-shadow: inset 0 0 0 1px var(--hairline); cursor: pointer; }
+  button:hover { box-shadow: inset 0 0 0 1px var(--muted); }
+  button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  button[disabled] { color: var(--muted); cursor: default; }
+  .total { background: var(--card); border-radius: 18px; box-shadow: inset 0 0 0 1px var(--hairline); padding: 24px 28px; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .total b { font: 600 56px/1 var(--sans); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .total span { color: var(--muted); }
+  .rows { list-style: none; display: grid; }
+  .rows li { display: grid; grid-template-columns: 120px minmax(0, 1fr) 72px; align-items: center; gap: 16px; padding: 16px 0; border-top: 1px solid var(--hairline); }
+  .rows li:last-child { border-bottom: 1px solid var(--hairline); }
+  .name { font-weight: 600; display: flex; align-items: center; gap: 10px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
+  .file { display: block; font: 400 12px/16px var(--sans); color: var(--muted); margin-top: 2px; }
+  .track { height: 10px; border-radius: 5px; background: var(--bar-soft); overflow: hidden; }
+  .fill { height: 100%; width: 0; border-radius: 5px; background: var(--c); transition: width .5s cubic-bezier(.2, .8, .2, 1); }
+  .count { text-align: right; font: 600 20px/1 var(--sans); font-variant-numeric: tabular-nums; }
+  .earlier { display: block; font: 400 11px/14px var(--sans); color: var(--muted); margin-top: 4px; }
+  .note { color: var(--muted); font-size: 13px; line-height: 20px; max-width: 640px; display: grid; gap: 6px; }
+  .note a { color: var(--ink); text-underline-offset: 3px; text-decoration-color: var(--hairline); }
+  .error { color: var(--hum); font-size: 14px; }
+  @media (max-width: 520px) {
+    .rows li { grid-template-columns: minmax(0, 1fr) auto; }
+    .track { grid-column: 1 / -1; grid-row: 2; }
+    .total b { font-size: 44px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <p class="kicker">Line Apps</p>
+      <h1>Downloads</h1>
+    </div>
+    <button type="button" id="refresh">Refresh</button>
+  </header>
+
+  <section class="total" aria-live="polite">
+    <b id="total">…</b>
+    <span id="when">Loading counts from GitHub</span>
+  </section>
+
+  <ul class="rows" id="rows"></ul>
+  <p class="error" id="error" hidden></p>
+
+  <div class="note">
+    <p>Every fetch counts: the website’s buttons, Homebrew installs, direct links and bots. Counting started on 30 November 2026, when the downloads moved to GitHub, so earlier downloads from the website aren’t included.</p>
+    <p>“Earlier builds” are counts of files a rebuild replaced, kept in <a href="https://github.com/millerroberts180/line-apps/blob/main/docs/download-counts.tsv">download-counts.tsv</a>. Releases: <a href="https://github.com/millerroberts180/tuck/releases">Tuck</a>, <a href="https://github.com/millerroberts180/pulse/releases">Pulse</a>, <a href="https://github.com/millerroberts180/hum/releases">Hum</a>, <a href="https://github.com/millerroberts180/glow/releases">Glow</a>, <a href="https://github.com/millerroberts180/line-apps/releases">installer</a>.</p>
+  </div>
+</main>
+
+<script>
+var OWNER = 'millerroberts180';
+var APPS = [
+  { repo: 'line-apps', name: 'All four', color: 'var(--line)' },
+  { repo: 'tuck', name: 'Tuck', color: 'var(--tuck)' },
+  { repo: 'pulse', name: 'Pulse', color: 'var(--pulse)' },
+  { repo: 'hum', name: 'Hum', color: 'var(--hum)' },
+  { repo: 'glow', name: 'Glow', color: 'var(--glow)' }
+];
+var rows = document.getElementById('rows');
+var button = document.getElementById('refresh');
+var errorLine = document.getElementById('error');
+
+function fmt(n) { return n.toLocaleString(); }
+
+function ledger() {
+  return fetch('https://raw.githubusercontent.com/' + OWNER + '/line-apps/main/docs/download-counts.tsv', { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.text() : ''; })
+    .catch(function () { return ''; })
+    .then(function (text) {
+      var earlier = {};
+      text.split('\n').slice(1).forEach(function (line) {
+        var f = line.split('\t');
+        if (f.length >= 4) earlier[f[0]] = (earlier[f[0]] || 0) + (parseInt(f[3], 10) || 0);
+      });
+      return earlier;
+    });
+}
+
+function releases(app) {
+  return fetch('https://api.github.com/repos/' + OWNER + '/' + app.repo + '/releases?per_page=100', { headers: { Accept: 'application/vnd.github+json' } })
+    .then(function (r) {
+      if (r.status === 403 || r.status === 429) throw new Error('GitHub’s hourly limit for unsigned requests is used up. Try again within the hour.');
+      if (!r.ok) throw new Error('GitHub answered ' + r.status + ' for ' + app.repo + '.');
+      return r.json();
+    })
+    .then(function (list) {
+      var count = 0, files = [];
+      list.forEach(function (release) {
+        release.assets.forEach(function (asset) {
+          if (/\.sha256$/.test(asset.name)) return;
+          count += asset.download_count;
+          files.push(asset.name);
+        });
+      });
+      return { count: count, files: files };
+    });
+}
+
+function render(results, earlier) {
+  var max = Math.max(1, Math.max.apply(null, results.map(function (r) { return r.total; })));
+  rows.innerHTML = '';
+  results.forEach(function (r) {
+    var li = document.createElement('li');
+    li.style.setProperty('--c', r.app.color);
+    li.innerHTML =
+      '<div><span class="name"><span class="dot"></span></span><span class="file"></span></div>' +
+      '<div class="track"><div class="fill"></div></div>' +
+      '<div class="count"></div>';
+    li.querySelector('.name').append(r.app.name);
+    li.querySelector('.file').textContent = r.files.join(', ') || 'No release yet';
+    var count = li.querySelector('.count');
+    count.textContent = fmt(r.total);
+    if (r.earlier) {
+      var small = document.createElement('span');
+      small.className = 'earlier';
+      small.textContent = 'incl. ' + fmt(r.earlier) + ' earlier builds';
+      count.append(small);
+    }
+    rows.append(li);
+    requestAnimationFrame(function () { li.querySelector('.fill').style.width = (r.total / max * 100) + '%'; });
+  });
+}
+
+function load() {
+  button.disabled = true;
+  errorLine.hidden = true;
+  Promise.all([ledger(), Promise.all(APPS.map(releases))])
+    .then(function (both) {
+      var earlier = both[0];
+      var results = both[1].map(function (r, i) {
+        var app = APPS[i], kept = earlier[app.repo] || 0;
+        return { app: app, files: r.files, earlier: kept, total: r.count + kept };
+      });
+      var total = results.reduce(function (s, r) { return s + r.total; }, 0);
+      document.getElementById('total').textContent = fmt(total);
+      document.getElementById('when').textContent = 'downloads in all · updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      render(results, earlier);
+    })
+    .catch(function (e) {
+      errorLine.textContent = e.message || 'Couldn’t reach GitHub. Check the connection and refresh.';
+      errorLine.hidden = false;
+      document.getElementById('when').textContent = 'Counts unavailable';
+    })
+    .then(function () { button.disabled = false; });
+}
+
+button.addEventListener('click', load);
+load();
+</script>
+</body>
+</html>

@@ -77,6 +77,8 @@ so downloads don't use the site's bandwidth, and GitHub counts them.
   GitHub restarts a file's count when it is replaced, so the script first keeps the old count in
   `docs/download-counts.tsv`. Commit that file afterwards.
 - `scripts/downloads.sh` prints each file's downloads, earlier builds included, and the total.
+- `tools/downloads.html` shows the same counts as a page: open it in any browser (`open tools/downloads.html`).
+  It reads GitHub live, with no sign-in; GitHub allows 60 such requests an hour, and each load uses 5.
 - A new version needs no site change for the redirect, but the pages' links and the install page's table
   (size, VirusTotal scan, SHA-256) name the file, and so do the Homebrew casks.
 
