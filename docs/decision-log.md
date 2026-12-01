@@ -4,6 +4,26 @@ Newest first. Each entry records what was decided, why, what was checked, and wh
 are not rewritten: when a later decision changes one, a **Superseded** (or **Superseded in part**) note
 at the top of the earlier entry says what changed and names the entry that changed it.
 
+## 2026-11-30: The icons sit together just left of the line
+
+- **Superseded in part:** the entry below put the four after the line. The owner meant before it.
+- **Decision:**
+  - **Left of the line.** Each app takes the line's kept place plus a few tenths (Glow 0.1, Hum 0.2, Pulse
+    0.3, Tuck 0.4), so left to right they read Tuck, Pulse, Hum, Glow, then the line. Every other icon's
+    place is a whole number, so nothing lands between them.
+  - **Always grouped, not only on an unfold.** Without the line's place in the notification (Line Apps
+    quitting while folded, or an older Line Apps), each app reads it from Line Apps' own settings. An app
+    that opens with its icon out, while Line Apps runs, and isn't beside the line, hides its icon and shows
+    it again a tenth of a second later at the right place (the menu bar takes a place only as an icon
+    shows; the pause lets Glow's SwiftUI icon really go).
+- **Checked:** On this Mac, with the installer's builds: on opening, all four went straight to Tuck, Pulse,
+  Hum, Glow, line, edge to edge, on both displays. An unfold with and without the line's place regrouped
+  them the same way. Quitting Line Apps while folded brought all four back together where the line had been.
+  Tests: Line Apps 7 and Tuck 396, passing; Pulse, Hum and Glow build.
+- **Deferred:** On a full menu bar (this Mac's built-in screen), icons macOS had hidden for lack of room take
+  the room the four free when they fold, and macOS then has no room to show the four again. They keep
+  their place and come back when there's room. The four can't claim space from other apps.
+
 ## 2026-11-30: The icons come back together, right after the line
 
 - **Decision:** On an unfold the line sends its own place in the menu bar (the number macOS keeps for a

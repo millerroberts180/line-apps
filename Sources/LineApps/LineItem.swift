@@ -2,7 +2,7 @@ import AppKit
 import ServiceManagement
 
 /// The line in the menu bar. A click collapses Tuck, Pulse, Hum and Glow into it, and the line bends
-/// into the Line Apps curl; a click on the curl brings them back, together right after the line, and it
+/// into the Line Apps curl; a click on the curl brings them back, together just left of the line, and it
 /// straightens again. A
 /// right-click or Control-click opens its menu: the same, the apps themselves, Open at Login and Quit.
 @MainActor

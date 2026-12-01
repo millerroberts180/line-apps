@@ -16,7 +16,7 @@ enum Fold {
 
     /// Tells every app. The line's middle, in screen points, lets each one go in its turn, the nearest
     /// first; without it they all go at once. On an unfold, the line's place (the number the menu bar
-    /// keeps for it and orders icons by) puts each one back right after the line, in the family's order;
+    /// keeps for it and orders icons by) puts each one back just left of the line, in the family's order;
     /// without it each goes back where it was.
     static func post(folded: Bool, lineX: Double?, linePlace: Double? = nil) {
         var info: [String: Double] = [:]
