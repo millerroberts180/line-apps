@@ -4,6 +4,23 @@ Newest first. Each entry records what was decided, why, what was checked, and wh
 are not rewritten: when a later decision changes one, a **Superseded** (or **Superseded in part**) note
 at the top of the earlier entry says what changed and names the entry that changed it.
 
+## 2026-11-30: The icons come back together, right after the line
+
+- **Decision:** On an unfold the line sends its own place in the menu bar (the number macOS keeps for a
+  status item, under `NSStatusItem Preferred Position LineAppsLine`), and each app hands its icon a
+  place a tenth of a point under it per turn: Tuck, Pulse, Hum, Glow. The four come back side by side
+  right after the line, in the family's order. Without that word (Line Apps quitting, or one from
+  before) an icon goes back where it was, as before.
+- **Why:** A hidden icon loses its place, and macOS put each one back wherever there was room, so after
+  a few folds the four were scattered across the menu bar. The menu bar orders icons by their kept
+  places, larger to the left, not by where they sit on screen: the line's was 401 while it sat 488
+  points from the right edge. A first try anchored on the line's measured edge, and the icons came back
+  on its left.
+- **Checked:** On this Mac, a hand-made unfold with a place just under the line's brought Tuck, Pulse and
+  Glow back in that order straight after it (Hum wasn't running). Tests: Line Apps 7 and Tuck 396,
+  passing; Pulse, Hum and Glow build.
+- **Deferred:** The four sit after the line, not before it; flipping that is a sign in `besideLine`.
+
 ## 2026-11-19: Tuck's own bundle ID, and the apps signed to keep their Accessibility
 
 - **Decision:**

@@ -2,7 +2,8 @@ import AppKit
 import ServiceManagement
 
 /// The line in the menu bar. A click collapses Tuck, Pulse, Hum and Glow into it, and the line bends
-/// into the Line Apps curl; a click on the curl brings them back and it straightens again. A
+/// into the Line Apps curl; a click on the curl brings them back, together right after the line, and it
+/// straightens again. A
 /// right-click or Control-click opens its menu: the same, the apps themselves, Open at Login and Quit.
 @MainActor
 final class LineItem: NSObject, NSMenuDelegate, NSPopoverDelegate {
@@ -49,12 +50,24 @@ final class LineItem: NSObject, NSMenuDelegate, NSPopoverDelegate {
         }
     }
 
+    /// The line's place, as the menu bar keeps it (it orders icons by these, larger to the left); before
+    /// the menu bar has kept one, where the line sits, measured the same way.
+    private func place(_ window: NSWindow?) -> Double? {
+        if let name = item.autosaveName,
+           let kept = UserDefaults.standard.object(forKey: "NSStatusItem Preferred Position \(name)") as? Double {
+            return kept
+        }
+        guard let window, let screen = window.screen ?? NSScreen.screens.first else { return nil }
+        return Double(screen.frame.maxX - window.frame.minX)
+    }
+
     /// Collapses the apps into the line, or brings them back.
     @objc func toggle() {
         intro?.close()
         folded.toggle()
         Fold.saved = folded
-        Fold.post(folded: folded, lineX: item.button?.window.map { Double($0.frame.midX) })
+        let window = item.button?.window
+        Fold.post(folded: folded, lineX: window.map { Double($0.frame.midX) }, linePlace: place(window))
         bend(to: folded ? 1 : 0)
         describe()
     }
