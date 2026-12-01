@@ -4,6 +4,23 @@ Newest first. Each entry records what was decided, why, what was checked, and wh
 are not rewritten: when a later decision changes one, a **Superseded** (or **Superseded in part**) note
 at the top of the earlier entry says what changed and names the entry that changed it.
 
+## 2026-11-30: Downloads from GitHub releases, with counts
+
+- **Decision:** The five downloads moved from the website's `downloads/` folder to GitHub releases (Tuck
+  v1.0.0, Pulse v0.2.0, Hum v1.0.0, Glow v0.1.0, and Line Apps v1.0.0 here). The site's links stay as they
+  were and redirect (307, so they can change), and the Homebrew casks point at GitHub directly.
+  `scripts/downloads.sh` prints the counts; `scripts/publish-download.sh` replaces a file and keeps the
+  count GitHub would drop.
+- **Why:** The owner is on Vercel's Hobby plan, with 100 GB of transfer a month. At 1 to 9 MB a file, a
+  scraper or a loop fetching the installer could use it up and take the site offline. GitHub doesn't
+  limit release downloads for public repositories, and a redirect costs Vercel a few hundred bytes. The
+  owner also wanted to see how many downloads there have been, and GitHub counts each file.
+- **Checked:** Each release file's SHA-256 matches what the site served. All six `/downloads/` links
+  return 307 to their release, and the end of the chain is `content-disposition: attachment` with the
+  file's name. Re-publishing Tuck's DMG with the new script left the same bytes live.
+- **Deferred:** Counts began on 2026-11-30, so downloads from Vercel before then aren't in them. Every
+  fetch counts, including Homebrew, these checks and any bot.
+
 ## 2026-11-30: The icons sit together just left of the line
 
 - **Superseded in part:** the entry below put the four after the line. The owner meant before it.

@@ -67,4 +67,17 @@ to match. Change this copy first, then copy it into the four apps.
 - Nothing runs between changes: three notification observers per app, and a fourth only while
   collapsed. The line's bend runs a display link only while it moves.
 
+## Publishing downloads
+
+The files live on each app's GitHub release (tuck, pulse, hum, glow, and this repository for the
+installer), not on the website: the site's `/downloads/<file>` links are redirects in its `vercel.json`,
+so downloads don't use the site's bandwidth, and GitHub counts them.
+
+- `scripts/publish-download.sh <repo> <file>` puts a rebuilt file on its release, under its site name.
+  GitHub restarts a file's count when it is replaced, so the script first keeps the old count in
+  `docs/download-counts.tsv`. Commit that file afterwards.
+- `scripts/downloads.sh` prints each file's downloads, earlier builds included, and the total.
+- A new version needs no site change for the redirect, but the pages' links and the install page's table
+  (size, VirusTotal scan, SHA-256) name the file, and so do the Homebrew casks.
+
 Decisions and what was checked: [decision-log.md](decision-log.md).
